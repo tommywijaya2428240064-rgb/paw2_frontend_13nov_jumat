@@ -1,5 +1,7 @@
-import { Home } from "lucide-react";
 import { createBrowserRouter } from "react-router";
+import home from "../pages/home/home";
+import about from "../pages/about/about";
+import login from "../pages/login/login";
 import PublicLayout from "../layouts/PublicLayout";
 
 const router = createBrowserRouter([
@@ -27,18 +29,29 @@ const router = createBrowserRouter([
           };
         },
       },
-    {
-      path: "/register",
+      {
+
+    path: "/register",
+    lazy: async () => {
+        const module = await import("../pages/register/Register");
+
+        return {
+            Component: module.default,
+        };
+    
+},
+      },
+      {
+        path: "/login",
         lazy: async () => {
-          const module = await import("../pages/register/Register");
+          const module = await import("../pages/login/login");
 
           return {
             Component: module.default,
           };
         },
-    }
+      },
     ],
   },
 ]);
-
 export default router;
