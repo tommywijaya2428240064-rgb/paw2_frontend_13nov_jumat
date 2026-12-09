@@ -4,10 +4,14 @@ import registerSchema from "./schemas/register-schema";
 import { useState } from "react";
 import { promise } from "zod";
 import http from "../../utils/http";
+import { useNavigate } from "react-router";
+
 
 const Register = () => {
-  const [isSubmit, setIsSubmit] = useState(false);
+  const navigate = useNavigate()
 
+
+  const [isSubmit, setIsSubmit] = useState(false);
   const {
     register,
     handleSubmit,
@@ -26,6 +30,10 @@ const Register = () => {
         email: data.email,
         password: data.password
       })
+
+      if (response.status === 201) {
+         navigate('/login')
+      }
       
       console.log(response.data)
     } catch (error) {

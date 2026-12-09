@@ -1,49 +1,78 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { useState } from "react";
-import loginSchema from "./schemas/login-schema";
+import { zodResolver } from '@hookform/resolvers/zod';
+import React, { useState } from 'react'
+import { useForm } from 'react-hook-form';
+import loginSchema from './schemas/login-schema';
+import http from "../../utils/http";
+import { useNavigate } from "react-router";
 
 const Login = () => {
-  const [isSubmit, setIsSubmit] = useState(false);
+     const navigate = useNavigate();
+     const [message, setMessage] = useState("");
+     const [isSuccess, setIsSuccess] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm({
-    resolver: zodResolver(loginSchema),
-  });
+     const {
+        register,
+        handleSubmit,
+        setError,
+        formState: { errors, isSubmitting },
+      } = useForm({ resolver: zodResolver(loginSchema) });
 
-  const onSubmit = async (data) => {
-    setIsSubmit(true);
+      const onSubmit = async (data) => {
+    setMessage("");
 
-    console.log(data);
+    try {
+      const response = await http.post("/login", {
+        email: data.email,
+        password: data.password,
+      });
 
-    await new Promise((resolve) => setTimeout(resolve, 5000));
+      if (response.status === 200) {
+        setIsSuccess(true);
+        setMessage("Login berhasil!");
 
-    setIsSubmit(false);
+        console.log(response.data);
+        navigate("/");
+      }
+
+    } catch (error) {
+      console.error(error);
+
+      setIsSuccess(false);
+
+      const apiErrors = error.response?.data?.errors;
+
+      if (apiErrors) {
+        for (const field in apiErrors) {
+          setError(field, {
+            message: apiErrors[field]
+          });
+        }
+      }
+
+      setMessage(
+        error.response?.data?.message || "Login gagal! Email atau password salah."
+      );
+    }
   };
 
-  return (
+   return (
     <div className="flex w-full items-center justify-center">
       <div className="card card-border card-md min-w-md">
         <div className="card-body">
           <h2 className="card-title">Selamat Datang</h2>
-          <p>Silahkan lengkapi form dibawah ini</p>
+          <p>Silahkan Lengkapi Form Dibawah Ini</p>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <form onSubmit={handleSubmit(onSubmit)}>
             <label className="floating-label flex flex-col">
               <span>Email</span>
               <input
                 type="text"
-                placeholder="Masukkan email kamu"
+                placeholder="Masukkan Email Kamu"
                 className="input input-md"
                 {...register("email")}
               />
               {errors.email && (
-                <p className="text-rose-600">
-                  {errors.email.message}
-                </p>
+                <p className="text-red-700">{errors.email.message}</p>
               )}
             </label>
 
@@ -51,37 +80,36 @@ const Login = () => {
               <span>Password</span>
               <input
                 type="password"
-                placeholder="Masukkan Password kamu"
+                placeholder="Masukkan Password Kamu"
                 className="input input-md"
                 {...register("password")}
               />
               {errors.password && (
-                <p className="text-indigo-600">
-                  {errors.password.message}
-                </p>
+                <p className="text-red-700">{errors.password.message}</p>
               )}
             </label>
 
+            {message && (
+              <p className={isSuccess ? "text-green-700" : "text-red-700"}>
+                {message}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="btn btn-circle"
-              disabled={isSubmit}
+              className="btn btn-primary"
+              disabled={isSubmitting}
             >
-              {isSubmit ? (
-                <span className="loading loading-spinner loading-xs"></span>
-              ) : (
-                "Buat Akun"
-              )}
+              {isSubmitting ? <span className="loading loading-spinner loading-sm"></span> : "Login"}
             </button>
-
             <button type="reset" className="btn btn-outline">
-              Login
+              Reset
             </button>
           </form>
         </div>
       </div>
     </div>
   );
-};
+}
 
-export default Login;
+export default Login
