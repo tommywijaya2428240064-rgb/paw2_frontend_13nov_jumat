@@ -3,14 +3,15 @@ import home from "../pages/home/home";
 import about from "../pages/about/about";
 import login from "../pages/login/login";
 import PublicLayout from "../layouts/PublicLayout";
+import ProtectedLayout from "../layouts/ProtectedLayout";
 
 const router = createBrowserRouter([
-  {
-    path: "/",
-    Component: PublicLayout,
-    children: [
-      {
-        index: true,
+  { 
+    path: '/',
+    Component: ProtectedLayout,
+    children:[
+       {
+        path:'/home',
         lazy: async () => {
           const module = await import("../pages/home/home");
 
@@ -19,6 +20,24 @@ const router = createBrowserRouter([
           };
         },
       },
+    ]
+
+  },
+  {
+    path: "/",
+    Component: PublicLayout,
+    children: [
+        {
+        index:true,
+        lazy: async () => {
+          const module = await import("../pages/login/login");
+
+          return {
+            Component: module.default,
+          };
+        },
+      },
+     
       {
         path: "/about",
         lazy: async () => {
@@ -31,7 +50,7 @@ const router = createBrowserRouter([
       },
       {
 
-    path: "/register",
+    path: "/Register",
     lazy: async () => {
         const module = await import("../pages/register/Register");
 
@@ -41,16 +60,7 @@ const router = createBrowserRouter([
     
 },
       },
-      {
-        path: "/login",
-        lazy: async () => {
-          const module = await import("../pages/login/login");
-
-          return {
-            Component: module.default,
-          };
-        },
-      },
+    
     ],
   },
 ]);
